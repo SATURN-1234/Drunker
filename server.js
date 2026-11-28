@@ -106,7 +106,7 @@ function onMsg(c,m){if(!m||typeof m!=='object')return;const t=m.t;
   bcast(R)}
 
 /* ---------- HTTPとWebSocket（RFC6455の最小実装） ---------- */
-const PAGES={'/':'index.html','/index.html':'index.html','/online':'online.html','/cpu':'cpu.html'};
+const PAGES={'/':'index.html','/index.html':'index.html','/online':'online.html','/cpu':'cpu.html','/analysis':'analysis.html'};
 const srv=http.createServer((req,res)=>{const u=req.url.split('?')[0],f=PAGES[u];
   if(f)fs.readFile(path.join(__dirname,f),(e,d)=>{res.writeHead(e?500:200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(e?f+' not found':d)});
   else if(u==='/healthz'){res.writeHead(200);res.end('ok')}else{res.writeHead(404);res.end('not found')}});

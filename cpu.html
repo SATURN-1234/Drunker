@@ -94,7 +94,7 @@ const CPU={
 /* ===================================================================== */
 /* ===================== CPUの評価エンジン（暫定の数字は CFG で調整） =====================
    未実装(暫定のまま)：引き分けの価値D0・子の価値R／ショットの使いどころ／カクテルの親子決め */
-const CFG={N:300,REVSHOT:.5,BIGDMG:6,INFER:{ON:true,t10:1.54,w45:1.17,d23:3.5,J:2.7,top:5.0},REVTOP:.5,REVTOPN:3,READ:{base:.3,step:.2,max:.8},HIDKEEP:.6,CHILD:.5,SHOT:{ED:4.5,P15:.5,P20:.3,P3:.65,KANY:5,KWIN:4},K:.1,DEATH:100,DEATH_DIFF:.08,DEATH_MIN:.1,DIV:3,RECOV_P:.25,REV_PARENT:.1,
+const CFG={N:10000,REVN:2000,REVSHOT:.5,BIGDMG:6,INFER:{ON:true,t10:1.54,w45:1.17,d23:3.5,J:2.7,top:5.0},REVTOP:.5,REVTOPN:3,READ:{base:.3,step:.2,max:.8},HIDKEEP:.6,CHILD:.5,SHOT:{ED:4.5,P15:.5,P20:.3,P3:.65,KANY:5,KWIN:4},K:.1,DEATH:100,DEATH_DIFF:.08,DEATH_MIN:.1,DIV:3,RECOV_P:.25,REV_PARENT:.1,
   W0:{strong:1,mid:.25,weak:1},T_BOLD:.5,T_ORD:.6,T_MIX:.5,T_STR:.5,
   ALPHA:[[0,1.3],[5,1.1],[10,.9],[14,.85]],BETA:[[0,.8],[5,1],[10,1.2],[14,1.3]],ATK_A:[1.3,1.6],ATK_B:[.85,.6],DEF:[.9,1.2]};
 let CPUDBG=null,CPUSHOT=null,CPUREV=null;
@@ -278,11 +278,11 @@ function cpuShot(v){ // ショットの判断：両者のカードが出た後�
   const why=[(known?kw:(ED>=C.ED&&'①素の期待ダメージ')),p15>=C.P15&&'②15以上にする',p20>=C.P20&&'②20に届く(決着)',p3>=C.P3&&'③3以上で10/15を越える'].filter(Boolean);
   CPUSHOT={ED,p15,p20,p3,why,known:!!known,kw};return why.length>0}
 function cpuReveal(v,n){ // 評価型：公開する組み合わせごとに、そのラウンドの最善計画の価値を出し、公開の損（相手に見える・狙われやすい）を引いて比べる
-  const hand=v.hand,combos=[];
+  const hand=v.hand,combos=[],evN=x=>{const o=CFG.N;CFG.N=CFG.REVN;try{return cpuEval(x)}finally{CFG.N=o}}; // 公開カードの選択だけ、計算回数を REVN にする
   const rec=(st,cur)=>{if(cur.length===n){combos.push(cur.slice());return}for(let i=st;i<hand.length;i++){cur.push(hand[i]);rec(i+1,cur);cur.pop()}};rec(0,[]);
   const nTop=hand.filter(c=>c.r>=12).length; // Q・K・Aの枚数(Jは数えない)
   const pen=c=>v.oppShotAvailable&&nTop>=CFG.REVTOPN&&c.r>=12?CFG.REVTOP:0; // 相手のショットの影響は、評価エンジンが、公開カードを出す手に対して見る。相手のショットが残っていて、Q・K・Aが3枚以上の手札では、強いカードを公開しにくくする(小さな損を引く)
-  const rows=combos.map(cb=>{const v2={...v,myRevealed:cb.map(c=>c.id),atReveal:true},best=Math.max(...cpuEval(v2).map(r=>r.V)),p=cb.reduce((a,c)=>a+pen(c),0);return{cb,V:best,pen:p,score:best-p}});
+  const rows=combos.map(cb=>{const v2={...v,myRevealed:cb.map(c=>c.id),atReveal:true},best=Math.max(...evN(v2).map(r=>r.V)),p=cb.reduce((a,c)=>a+pen(c),0);return{cb,V:best,pen:p,score:best-p}});
   CPUREV=rows;const mx=Math.max(...rows.map(r=>r.score)),top=rows.filter(r=>r.score>=mx-.01);
   return top[Math.random()*top.length|0].cb.map(c=>c.id)}
 /* ===================================================================================== */
