@@ -52,7 +52,7 @@ function resolve(R){const S=R.S,c=S.played,d=[0,0],L=[];
   S.pend=ck;S.res={w,d,L,next,c:[c[0],c[1]]};S.phase='result';S.ready=[false,false];if(ck===null)auto(R);
   S.log.push(`${lab(c[0])}（${N(0)}） vs ${lab(c[1])}（${N(1)}） → ${w===null?'引き分け':N(w)+'の勝ち'}`,...L)}
 
-const AUTO_MS=4000; // 結果を見せてから自動で進むまでの時間
+const AUTO_MS=1500; // 結果を見せてから自動で進むまでの時間
 function auto(R){const k=R.k=(R.k||0)+1;setTimeout(()=>{if(R.k===k&&rooms.get(R.code)===R&&R.S.phase==='result'&&R.S.pend===null){advance(R);bcast(R)}},AUTO_MS)}
 function setParent(R,p,who){const S=R.S;S.parent=who==='me'?p:1-p;S.fixed=true;S.pend=null;
   const t=`${N(p)}のカクテル：${N(S.parent)}が親に固定`;S.log.push(t);S.res.L.push(`${N(S.parent)}が親に固定`);auto(R)}
@@ -106,8 +106,9 @@ function onMsg(c,m){if(!m||typeof m!=='object')return;const t=m.t;
   bcast(R)}
 
 /* ---------- HTTPとWebSocket（RFC6455の最小実装） ---------- */
-const srv=http.createServer((req,res)=>{const u=req.url.split('?')[0];
-  if(u==='/'||u==='/index.html')fs.readFile(path.join(__dirname,'index.html'),(e,d)=>{res.writeHead(e?500:200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(e?'index.html not found':d)});
+const PAGES={'/':'index.html','/index.html':'index.html','/online':'online.html','/cpu':'cpu.html'};
+const srv=http.createServer((req,res)=>{const u=req.url.split('?')[0],f=PAGES[u];
+  if(f)fs.readFile(path.join(__dirname,f),(e,d)=>{res.writeHead(e?500:200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(e?f+' not found':d)});
   else if(u==='/healthz'){res.writeHead(200);res.end('ok')}else{res.writeHead(404);res.end('not found')}});
 
 function pump(c){for(;;){const b=c.buf;if(b.length<2)return;let n=b[1]&127,o=2;

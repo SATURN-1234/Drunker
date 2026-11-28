@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ドランカー vs CPU</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{--bg:#eef0f4;--panel:#fff;--ink:#16223a;--mute:#5b6882;--line:#cfd6e4;--amber:#d98a12;--felt:#0d6a3b;--felt2:#0a5530;--red:#c8321f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--panel:#16223a;--ink:#f1ecdf;--mute:#9aa6bd;--line:#2a3a5c;--amber:#f0a93b}}
+:root[data-theme="dark"]{--bg:#0e1626;--panel:#16223a;--ink:#f1ecdf;--mute:#9aa6bd;--line:#2a3a5c;--amber:#f0a93b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;font-weight:500;line-height:1.5}
+#app{max-width:720px;margin:0 auto;padding:12px;display:grid;gap:10px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font:400 26px "Dela Gothic One","Zen Kaku Gothic New",sans-serif;margin:0;letter-spacing:.06em}
+#info{color:var(--mute);font-size:13px;flex:1}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--amber);color:#1b1305;border:0;border-radius:8px;padding:9px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}
+.top{display:flex;align-items:center;gap:8px}
+.top b{font-size:16px}.badge{background:var(--ink);color:var(--bg);border-radius:5px;padding:0 8px;font-size:13px;font-weight:700}
+.num{margin-left:auto;font:400 22px "Dela Gothic One",sans-serif}.num small{font-size:12px;color:var(--mute)}
+.gauge{display:grid;grid-template-columns:repeat(20,1fr);gap:2px}
+.gauge u{height:14px;background:var(--line);border-radius:2px;display:block}
+.gauge u.on{background:var(--amber)}.gauge u.on.hot{background:var(--red)}
+.gauge u.m{box-shadow:2px 0 0 var(--mute)}
+.tk{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;text-align:right;font-size:11px;color:var(--mute);line-height:1.25}
+.tk span.act{color:var(--red);font-weight:700}
+.meta{font-size:12px;color:var(--mute)}
+.hand{display:flex;gap:8px;justify-content:center;min-height:86px;flex-wrap:wrap}
+.card{--w:58px;width:var(--w);height:calc(var(--w)*1.4);border-radius:7px;background:#fbf7ee;color:#1a1a1a;border:1px solid #bdb6a4;position:relative;padding:0;display:block;text-align:left;box-shadow:0 2px 4px #0003;font-family:inherit;flex:none}
+.card.red{color:var(--red)}
+.card b{position:absolute;left:5px;top:2px;font:400 18px "Dela Gothic One",sans-serif}
+.card i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-style:normal;font-size:28px}
+.card small{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:10px}
+.card.off small{text-decoration:line-through;opacity:.5}
+.card.back{background:repeating-linear-gradient(45deg,#b3303d 0 5px,#8f2230 5px 10px);border:3px solid #fbf7ee}
+.card.rv{outline:3px solid var(--amber);outline-offset:1px}
+.card.back.pend{outline:3px solid #ff8a00;outline-offset:1px}
+.card.sel{transform:translateY(-10px);outline:3px solid #3a86ff}
+button.card:disabled{opacity:1;cursor:default}
+button.card.live{cursor:pointer}button.card.live:hover{transform:translateY(-6px)}
+.table{background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border-radius:14px;padding:12px;display:grid;gap:8px;justify-items:center;min-height:300px;color:#f1ecdf;align-content:space-between}
+.slot{width:calc(58px*1.2);height:calc(58px*1.4*1.2);border:2px dashed #ffffff44;border-radius:9px;display:grid;place-items:center}
+.slot .card{--w:70px}
+.mid{text-align:center;font-size:14px;min-height:56px;display:grid;align-content:center;gap:2px}
+.mid .win{font:400 18px "Dela Gothic One",sans-serif;color:#ffd27a}
+#msg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;min-height:44px;text-align:center}
+#msg p{margin:0;flex-basis:100%}
+.legend{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px}
+.legend summary{cursor:pointer;font-weight:700}.legend ul{margin:6px 0 0;padding-left:18px}
+#log div{font-size:12px;color:var(--mute)}#log{max-height:150px;overflow:auto;margin-top:6px}
+.mdl{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}.mdl th,.mdl td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top;color:var(--ink)}.mdl thead th{background:var(--line)}.mdl .n{color:var(--mute)}.mdl .big{font-size:15px;font-weight:700}.mdlnote{font-size:12px;color:var(--mute);margin:2px 0 6px}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:5}
+.ov div{background:var(--panel);border-radius:14px;padding:24px 32px;text-align:center;display:grid;gap:12px}
+.ov h2{font:400 28px "Dela Gothic One",sans-serif;margin:0}
+@media(max-width:420px){.card{--w:50px}.slot .card{--w:62px}.slot{width:72px;height:100px}.hand{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>ドランカー</h1><span id="info"></span><a class="btn ghost" href="/" style="text-decoration:none">ホームへ</a><button class="btn ghost" data-a="restart">最初から</button></header>
+<section class="side" id="cpu"></section>
+<section class="table" id="table"></section>
+<section id="msg"></section>
+<section class="side" id="me"></section>
+<details class="legend"><summary>ルール早見・ログ</summary>
+<ul>
+<li>強さ：A＞K＞Q＞J＞10…＞3＞2。ただし2はAにだけ勝つ。負けた側は自分の数字÷2(切り捨て)だけ酩酊が増える。</li>
+<li>♠蒸留酒：勝つと相手の酩酊+1／♣乱闘：負け時、自分の数字が相手の半分未満なら引き分け／♥介抱：勝つと数字÷4(最低1)だけ自分の酩酊を減らす(ショット清算後)／♦カクテル：勝ち・引き分けで親子を決め直す(ラウンド中固定)。</li>
+<li>酩酊 5：1枚公開 ／ 10：2枚公開 ／ 15：スート効果不可 ／ 20：負け。ペナルティはラウンド開始時の値で判定。</li>
+<li>ショット：1ゲーム1回、両者が出した後に宣言。相手に「相手のカードの数字÷2」の酩酊(スート効果なし)。</li>
+</ul><label class="meta"><input type="checkbox" id="memon" onchange="if(S.hand)render()"> CPUの記憶・相手の傾向を表示（確認用）</label><div class="meta" id="mem"></div><div class="meta" id="mdl"></div><div id="revlog"></div><div id="rdlog"></div><div id="log"></div></details>
+</div>
+<div id="ov"></div>
+<script>
+'use strict';
+/* ================= CPU思考ルーチン（ここを差し替える） =================
+   v は CPU視点の盤面情報。戻り値の形式だけ守れば中身は自由に書き換えられます。
+   hand:[{id,r,s}]  r=2..14(A=14)  s='S'蒸留酒/'C'乱闘/'H'介抱/'D'カクテル */
+const CPU={
+  chooseReveal(v,n){return cpuReveal(v,n)}, // 暫定：中→弱→強の順で公開（下のCPU評価エンジン参照）
+  chooseCard(v){return cpuChoose(v)},       // 評価値で2ターン先まで読んで選ぶ（下のCPU評価エンジン参照）
+  decideShot(v){return cpuShot(v)},         // ショット：下のcpuShot（3つの条件のどれかを満たせば宣言）
+  chooseParent(v){return 'opp'}, // カクテル：常に子を選ぶ（'opp'＝相手が親＝CPUが子）
+};
+/* ===================================================================== */
+/* ===================== CPUの評価エンジン（暫定の数字は CFG で調整） =====================
+   未実装(暫定のまま)：引き分けの価値D0・子の価値R／ショットの使いどころ／カクテルの親子決め */
+const CFG={N:300,REVSHOT:.5,BIGDMG:6,INFER:{ON:true,t10:1.54,w45:1.17,d23:3.5,J:2.7,top:5.0},REVTOP:.5,REVTOPN:3,READ:{base:.3,step:.2,max:.8},HIDKEEP:.6,CHILD:.5,SHOT:{ED:4.5,P15:.5,P20:.3,P3:.65,KANY:5,KWIN:4},K:.1,DEATH:100,DEATH_DIFF:.08,DEATH_MIN:.1,DIV:3,RECOV_P:.25,REV_PARENT:.1,
+  W0:{strong:1,mid:.25,weak:1},T_BOLD:.5,T_ORD:.6,T_MIX:.5,T_STR:.5,
+  ALPHA:[[0,1.3],[5,1.1],[10,.9],[14,.85]],BETA:[[0,.8],[5,1],[10,1.2],[14,1.3]],ATK_A:[1.3,1.6],ATK_B:[.85,.6],DEF:[.9,1.2]};
+let CPUDBG=null,CPUSHOT=null,CPUREV=null;
+/* プレイヤーの公開カードと伏せていた手札の記録（テストプレイの集計用。ブラウザに保存される） */
+let REVLOG=[];try{REVLOG=JSON.parse(localStorage.getItem('dorunkaRevLog')||'[]')}catch(e){}
+function saveLog(){try{localStorage.setItem('dorunkaRevLog',JSON.stringify(REVLOG))}catch(e){}}
+function recLog(){const h=S.hand[0],rv=h.filter(c=>S.rev[0].has(c.id)),hd=h.filter(c=>!S.rev[0].has(c.id)),L=a=>a.slice().sort((x,y)=>y.r-x.r).map(lab).join(' ');
+  REVLOG.push({round:S.round,first:S.first,g0:S.sg[0],g1:S.sg[1],n:rv.length,rev:L(rv),hid:L(hd),cpuShot:canShot(1)?1:0,pShot:canShot(0)?1:0});if(REVLOG.length>2000)REVLOG.shift();saveLog()}
+function logCSV(){return['ラウンド,最初の親(0=あなた 1=CPU),あなたの酩酊,CPUの酩酊,公開枚数,公開カード,伏せカード,CPUのショット(1=残り),あなたのショット(1=残り)'].concat(REVLOG.map(r=>[r.round,r.first,r.g0,r.g1,r.n,r.rev,r.hid,r.cpuShot,r.pShot].join(','))).join('\n')}
+function revLogHTML(){const last=REVLOG.slice(-5).reverse();
+  return`<div class="mdlnote"><b>あなたの公開カードと伏せカードの記録</b>：${REVLOG.length}件（ブラウザに保存）<br><button class="btn ghost" data-a="copylog">CSVをコピー</button> <button class="btn ghost" data-a="clearlog">記録を消す</button> ${S.logMsg||''}</div>`+
+  (last.length?`<table class="mdl"><thead><tr><th>公開</th><th>伏せ</th><th>CPUショット</th><th>あなたの酩酊</th></tr></thead>${last.map(r=>`<tr><td>${r.rev}</td><td>${r.hid}</td><td>${r.cpuShot?'残り':'使用済み'}</td><td>${r.g0}</td></tr>`).join('')}</table>`:'')+
+  (S.logText?`<textarea readonly rows="4" style="width:100%;font-size:11px">${S.logText}</textarea>`:'')}
+/* ラウンドごとの記録（大きなダメージを受けたラウンドなどの調査用。ブラウザに保存される） */
+let RDLOG=[];try{RDLOG=JSON.parse(localStorage.getItem('dorunkaRoundLog')||'[]')}catch(e){}
+function saveRd(){try{localStorage.setItem('dorunkaRoundLog',JSON.stringify(RDLOG))}catch(e){}}
+function startRec(){const L=a=>a.slice().sort((x,y)=>y.r-x.r).map(lab).join(' ');
+  S.rec={round:S.round,first:S.first,s0:S.sg[0],s1:S.sg[1],h0:L(S.hand[0]),h1:L(S.hand[1]),rv0:'',rv1:L(S.hand[1].filter(c=>S.rev[1].has(c.id))),d0:0,d1:0,sh0:0,sh1:0,draws:0,turns:[]}}
+function recTurn(c,w,d,decl){const r=S.rec;r.d0+=d[0];r.d1+=d[1];if(decl[0])r.sh0=1;if(decl[1])r.sh1=1;if(w===null)r.draws++;
+  r.turns.push(`親=${N[S.parent]} あなた=${lab(c[0])} CPU=${lab(c[1])} 結果=${w===null?'引き分け':N[w]+'の勝ち'} 酩酊あなた+${d[0]} CPU+${d[1]}${decl[0]?' あなたショット':''}${decl[1]?' CPUショット':''}${S.recEv?' CPU評価 '+S.recEv:''}`);S.recEv=''}
+function finRec(result){const r=S.rec;if(!r)return;r.e0=S.g[0];r.e1=S.g[1];r.result=result;RDLOG.push(r);if(RDLOG.length>1000)RDLOG.shift();saveRd();S.rec=null}
+function rdCSV(){return['ラウンド,最初の親(0=あなた 1=CPU),あなたの酩酊(開始),CPUの酩酊(開始),あなたの手札,CPUの手札,あなたの公開,CPUの公開,受けた酩酊(あなた),受けた酩酊(CPU),あなたの酩酊(終了),CPUの酩酊(終了),あなたのショット(1=使用),CPUのショット(1=使用),引き分け数,結果,各ターン'].concat(RDLOG.map(r=>[r.round,r.first,r.s0,r.s1,r.h0,r.h1,r.rv0,r.rv1,r.d0,r.d1,r.e0,r.e1,r.sh0,r.sh1,r.draws,r.result,r.turns.join(' ／ ')].join(','))).join('\n')}
+function rdLogHTML(){const big=RDLOG.filter(r=>r.d1>=CFG.BIGDMG),last=big.slice(-5).reverse();
+  return`<div class="mdlnote"><b>ラウンドの記録</b>：${RDLOG.length}件（ブラウザに保存）／CPUが${CFG.BIGDMG}以上の酩酊を受けたラウンド ${big.length}件<br><button class="btn ghost" data-a="copyrd">ラウンド記録のCSVをコピー</button> <button class="btn ghost" data-a="clearrd">ラウンド記録を消す</button> ${S.rdMsg||''}</div>`+
+  (last.length?`<table class="mdl"><thead><tr><th>ラウンド</th><th>CPUの受けた酩酊</th><th>酩酊(開始→終了) あなた / CPU</th><th>ターンの流れ</th></tr></thead>${last.map(r=>`<tr><td>${r.round}</td><td>${r.d1}</td><td>${r.s0}→${r.e0} / ${r.s1}→${r.e1}</td><td class="n">${r.turns.join('<br>')}</td></tr>`).join('')}</table>`:'')+
+  (S.rdText?`<textarea readonly rows="4" style="width:100%;font-size:11px">${S.rdText}</textarea>`:'')}
+function copyRd(){const t=rdCSV();S.rdText=t;const done=m=>{S.rdMsg=m;render()};try{navigator.clipboard.writeText(t).then(()=>done('コピーしました'),()=>done('下の欄から選んでコピーしてください'))}catch(e){done('下の欄から選んでコピーしてください')}}
+function copyLog(){const t=logCSV();S.logText=t;const done=m=>{S.logMsg=m;render()};try{navigator.clipboard.writeText(t).then(()=>done('コピーしました'),()=>done('下の欄から選んでコピーしてください'))}catch(e){done('下の欄から選んでコピーしてください')}}
+/* 引き分けの価値（最初に親だった側A・最初に子だった側B）。表の値はBから見た値、Aは符号反転 */
+const DRAW={ON:true,
+  S1:[[0,0,0],[.08,.08,.10],[.14,.14,.19]],      // 1ターン目で1回引き分け [Aの公開枚数][Bの公開枚数]（Bが伏せカードを残す場合）
+  S2:[[0,0,0],[-.10,-.10,-.07],[-.03,-.03,-.16]], // 2ターン目で1回引き分け
+  D1:[0,1.24,1.55],  // 最初の決着ターンの前に2回：Bの得（Aの公開枚数で決まる）
+  D2:0,D3:.95,       // 前後に1回ずつ：0／最初の決着ターンの後に2回：Bの公開2枚のときAの得（上限と0の間の値）
+  PEXP:{S1:1/6,S2:1/2},CARE:.5,GEN:.6}; // Bが公開カードを先に出す確率（伏せカードを残さない場合）／伏せカードを残す度合い／一般平均の得
+const phi=d=>d+CFG.K*d*d,cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const itp=(p,g)=>{for(let i=0;i<p.length-1;i++)if(g<=p[i+1][0])return p[i][1]+(p[i+1][1]-p[i][1])*(g-p[i][0])/(p[i+1][0]-p[i][0]);return p[p.length-1][1]};
+const samp=(arr,n)=>{const a=arr.slice();n=Math.min(n,a.length);for(let i=0;i<n;i++){const j=i+(Math.random()*(a.length-i)|0);[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+function posture(gm,go,sm,rec){ // 攻め倍率a・守り倍率b・自分が死ぬ重みgam
+  let a,b;
+  if(gm<15){const ge=cl(gm+(gm-go)/CFG.DIV,0,14);a=itp(CFG.ALPHA,ge);b=itp(CFG.BETA,ge)} // 差で戦略用ゲージを補正(自分15未満のみ)
+  else if(sm<15&&rec){[a,b]=CFG.DEF} // 途中で15以上になり、♥で回復できる見込みがある→守り
+  else{const t=Math.min(1,(gm-15)/5);a=CFG.ATK_A[0]+(CFG.ATK_A[1]-CFG.ATK_A[0])*t;b=CFG.ATK_B[0]+(CFG.ATK_B[1]-CFG.ATK_B[0])*t} // 回復の見込みなし→攻め
+  return{a,b,gam:CFG.DEATH*Math.max(CFG.DEATH_MIN,1-CFG.DEATH_DIFF*Math.max(0,gm-go))}}
+function outcome(x,y,st){let r=cmp(x,y); // x=自分のカード y=相手のカード st={mOn,oOn}=スート効果が使えるか
+  if(r<0&&st.mOn&&x.s==='C'&&x.r*2<y.r)r=0;
+  if(r>0&&st.oOn&&y.s==='C'&&y.r*2<x.r)r=0;
+  let dm=0,dO=0,hm=0,ho=0;
+  if(r>0){dO=y.r>>1;if(st.mOn&&x.s==='S')dO++;if(st.mOn&&x.s==='H')hm=Math.max(1,x.r>>2)}
+  else if(r<0){dm=x.r>>1;if(st.oOn&&y.s==='S')dm++;if(st.oOn&&y.s==='H')ho=Math.max(1,y.r>>2)}
+  return{r,dm,dO,hm,ho}}
+function bVal(pat,rcA,rcB,G){ // Bから見た値
+  const pe=(k)=>rcB===2?DRAW.PEXP[k]*(1-DRAW.CARE):0;
+  if(pat==='S1')return DRAW.S1[rcA][rcB]-pe('S1')*G;
+  if(pat==='S2')return DRAW.S2[rcA][rcB]-pe('S2')*G;
+  if(pat==='D1')return DRAW.D1[rcA];
+  if(pat==='D3')return rcB===2?-DRAW.D3:0;
+  return 0}
+function drawValue(c){ // この引き分けの限界値（自分から見た値）。c={first,rcMe,rcOpp,t,dts,gexp}
+  if(!DRAW.ON||c.first===undefined)return 0;
+  const dts=c.dts||[],now=dts.concat([c.t]),rcA=c.first?c.rcMe:c.rcOpp,rcB=c.first?c.rcOpp:c.rcMe;
+  const pat=a=>a.length===1?(a[0]===0?'S1':'S2'):a.length===2?(a[0]===0?(a[1]===0?'D1':'D2'):'D3'):null;
+  const vNow=now.length>=3?0:bVal(pat(now),rcA,rcB,c.gexp),vBef=dts.length?bVal(pat(dts),rcA,rcB,c.gexp):0,d=vNow-vBef;
+  return c.first?-d:d}
+function gexp(v){ // Bが公開カードを先に出したときにAが得る値。自分がAなら、相手の実際の公開カードと自分の手札で計算（相手は自分に有利なカードを出す）
+  if(!v.firstParent||!(v.oppRevealed||[]).length||!v.hand.length||!v.unknownCards.length)return DRAW.GEN;
+  const st={mOn:!v.suitDisabled,oOn:!v.oppSuitDisabled},pool=v.unknownCards;
+  const uu=(x,y)=>{const o=outcome(x,y,st);return o.r>0?o.dO:o.r<0?-o.dm:0};
+  const Eh=x=>pool.reduce((a,h)=>a+uu(x,h),0)/pool.length,xb=v.hand.reduce((a,b)=>Eh(b)>Eh(a)?b:a);
+  let best=Infinity;
+  for(const y of v.oppRevealed){let xi=v.hand[0],bu=-1e9;for(const x of v.hand){const t=uu(x,y);if(t>bu){bu=t;xi=x}}
+    const D=y.r>>1,win=outcome(xi,y,st).r>0,sh=v.shotAvailable&&(D>=CFG.SHOT.KANY||(D>=CFG.SHOT.KWIN&&win))?D:0; // ショットが残っていれば、強い公開カードはショットで狙われる
+    best=Math.min(best,bu+sh-uu(xb,y))}
+  return best}
+function val(o,st){let v=0; // 評価値
+  if(o.r>0){v+=st.a*o.dO+st.b*o.hm;if(st.go+o.dO>=20)v+=CFG.DEATH}
+  else if(o.r<0){v-=st.b*phi(o.dm)+st.a*o.ho;if(st.gm+o.dm>=20)v-=st.gam}
+  else v+=st.dv||0; // 引き分け：役割と公開カードで決まる価値
+  return v}
+function bw(b,x){let w=CFG.W0[b];if(b==='mid')return w; // 相手が出す強・中・弱の重み(初期値＋傾向)
+  const s=b==='strong'?1:-1;w*=cl(1+CFG.T_BOLD*x.bold*s,.3,1.7);
+  if(x.turn===1)w*=cl(1+CFG.T_ORD*x.ord*s,.3,1.7);
+  else if(x.y1b==='strong')w*=cl(1+s*(CFG.T_STR*x.str-CFG.T_MIX*x.mix),.3,1.7);
+  else if(x.y1b==='weak')w*=cl(1+s*(CFG.T_MIX*x.mix+CFG.T_STR*x.str),.3,1.7);
+  return w}
+/* 相手の公開カードから、伏せカードを予測する（実測の点数：公開しにくさ。6〜9=0を基準） */
+const combos=(a,k)=>k===0?[[]]:a.length<k?[]:combos(a.slice(1),k-1).map(c=>[a[0],...c]).concat(combos(a.slice(1),k)); // 組み合わせ
+function revCost(r){const I=CFG.INFER;return r>=6&&r<=9?0:r===10?I.t10:(r===4||r===5)?I.w45:(r===2||r===3)?I.d23:r===11?I.J:I.top}
+function likeRev(hand,robs){ // 手札(ランク4つ)から、観測された公開(ランクの組)を選ぶ確率
+  const key=a=>a.slice().sort((x,y)=>x-y).join(','),ok=key(robs);let num=0,den=0;
+  for(const sb of combos([...hand.keys()],robs.length)){const w=Math.exp(-sb.reduce((a,i)=>a+revCost(hand[i]),0));den+=w;if(key(sb.map(i=>hand[i]))===ok)num+=w}
+  return den?num/den:0}
+function sampleHidden(v,nS,N){ // 相手の伏せカード(把握していないカードの中から)を、公開の仕方に合う手札ほど出やすくして作る
+  const R=(v.oppRevealedAll||[]).filter(Boolean),robs=R.map(c=>c.r);
+  if(!CFG.INFER.ON||!robs.length||nS<=0)return Array.from({length:N},()=>samp(v.unknownCards,nS));
+  const rid=new Set(R.map(c=>c.id)),played=(v.oppPlayedRound||[]).filter(c=>!rid.has(c.id)).map(c=>c.r),M=N*3,cand=[],cum=[];let a=0;
+  for(let i=0;i<M;i++){const h=samp(v.unknownCards,nS),hand=robs.concat(played,h.map(c=>c.r));a+=hand.length===4?likeRev(hand,robs):1;cand.push(h);cum.push(a)}
+  if(a<=0)return cand.slice(0,N);
+  const out=[];for(let i=0;i<N;i++){const t=Math.random()*a;let lo=0,hi=cum.length-1;while(lo<hi){const m=(lo+hi)>>1;if(cum[m]<t)lo=m+1;else hi=m}out.push(cand[lo])}
+  return out}
+function inferHTML(){const v=view(1);if(!(v.oppRevealedAll||[]).length)return'';
+  const nS=Math.max(0,v.oppHandCount+(v.oppCardPlayed&&!v.oppCardFaceUp?1:0)-v.oppRevealed.length);if(!nS)return'';
+  const stat=hs=>{const c={強:0,中:0,弱:0};for(const h of hs)for(const x of h)c[x.r>=11?'強':x.r>=6?'中':'弱']++;const n=hs.length||1;return`強${(c.強/n).toFixed(2)}・中${(c.中/n).toFixed(2)}・弱${(c.弱/n).toFixed(2)}`};
+  const on=CFG.INFER.ON;CFG.INFER.ON=true;const a=stat(sampleHidden(v,nS,300));CFG.INFER.ON=false;const b=stat(sampleHidden(v,nS,300));CFG.INFER.ON=on;
+  return`<div class="mdlnote"><b>相手の伏せカードの予測（平均枚数）</b>：公開カードを使う ${a}／使わない ${b}</div>`}
+function cpuEval(v){
+  const me=v.hand,mOn=!v.suitDisabled,oOn=!v.oppSuitDisabled,left=2-v.turnsDone,ad=v.oppModel.adj,sm=v.myStartGauge;
+  const cx={ord:ad.order,mix:ad.mix,str:ad.streak,bold:ad.boldness};
+  const rev=new Set(v.oppRevealed.map(c=>c.id)),mine=new Set(v.myRevealed),played=v.oppCardPlayed&&!v.oppCardFaceUp,known=v.oppCardFaceUp;
+  const nS=Math.max(0,v.oppHandCount+(played?1:0)-v.oppRevealed.length);
+  const Hs=v.Hs||[];if(!v.Hs)for(const hh of sampleHidden(v,nS,CFG.N))Hs.push(v.oppRevealed.concat(hh)); // 相手の手札の推測(把握していないカードから)
+  const stb={gm:v.myGauge,go:v.oppGauge,mOn,oOn};
+  const pick=(H,t,o)=>{const cand=o.excl?H.filter(c=>!rev.has(c.id)):H;
+    const w=cand.map(c=>bw(band(c.r),{...cx,turn:t,y1b:o.y1b})*(o.pen&&rev.has(c.id)?CFG.REV_PARENT:1));
+    const Z=w.reduce((a,b)=>a+b,0)||1;return cand.map((c,i)=>({c,p:w[i]/Z}))};
+  const minWin=(H,x)=>{let b=null;for(const y of H)if(cmp(y,x)>0&&(!b||y.r<b.r))b=y;return b?[{c:b,p:1}]:null}; // 公開カードには最小の強さで勝つカードを返す
+  const shotT=v.oppShotAvailable,stp=(x,o,st)=>shotT&&mine.has(x.id)&&((x.r>>1)>=CFG.SHOT.KANY||(o.r<0&&(x.r>>1)>=CFG.SHOT.KWIN))?st.b*phi(x.r>>1):0; // 公開カードは表向きに出るので、相手のショットが残っていると、強いカードはショットで狙われる(相手のショットの基準も、こちらと同じと仮定)
+  // 読まれる前提：相手(親)は、こちらの公開カードを子の手番で出しそうだと読んで、それに最小の強さで勝つカードを出すことがある。公開カードを出し続けるほど、読まれやすい
+  const readP=v.atReveal?0:Math.min(CFG.READ.max,CFG.READ.base+CFG.READ.step*(v.revStreak||0)); // 公開を選ぶ段階では読まれる計算を入れない(内容は読まれない)。カードを出す手番では、基本30%＋連続1回ごとに20%
+  const mixD=(a,b,w)=>{const m=new Map();for(const{c,p}of a)m.set(c.id,{c,p:p*(1-w)});for(const{c,p}of b){const e=m.get(c.id)||{c,p:0};e.p+=p*w;m.set(c.id,e)}return[...m.values()]};
+  const readDist=H=>{const cand=H.filter(c=>!rev.has(c.id)),alts=[];for(const r of me.filter(c=>mine.has(c.id))){let b=null;for(const y of cand)if(cmp(y,r)>0&&(!b||y.r<b.r))b=y;if(b)alts.push(b)}return alts.length?alts.map(c=>({c,p:1/alts.length})):null};
+  const dist1=(H,x)=>known?[{c:known,p:1}]:(played||!v.isParent)?(()=>{const b=pick(H,1,{excl:true}),a=readDist(H);return a?mixD(b,a,readP):b})():(v.isParent&&mine.has(x.id)&&minWin(H,x))||pick(H,1,{}); // CPUが子のときは、相手がまだ出していなくても(公開カードを選ぶ段階など)、読まれる前提を入れる
+  const dist2=(rest,x,y1,par)=>(par&&mine.has(x.id)&&minWin(rest,x))||pick(rest,2,{y1b:band(y1.r),pen:!par});
+  let rec1=false; // 15以上のとき、♥で14以下に戻せる見込み(必要な回復量を満たす♥で、勝つ確率が基準以上)
+  if(v.myGauge>=15&&sm<15&&mOn){const need=v.myGauge-14;
+    rec1=me.some(x=>{if(x.s!=='H'||Math.max(1,x.r>>2)<need)return false;let s=0;for(const H of Hs)for(const{c,p}of dist1(H,x))if(outcome(x,c,stb).r>0)s+=p;return s/CFG.N>=CFG.RECOV_P})}
+  const st1={...stb,...posture(v.myGauge,v.oppGauge,sm,rec1)};
+  const G=gexp(v),dctx={first:v.firstParent,rcMe:v.myRC,rcOpp:v.oppRC,gexp:G};
+  st1.dv=drawValue({...dctx,t:v.turnsDone,dts:v.drawTimes});
+  const rows=me.map(x1=>{
+    const hk=!v.firstParent&&v.myRC===2&&v.turnsDone===0&&!(v.drawTimes||[]).length&&!mine.has(x1.id); // 最初の子で公開2枚のとき、1ターン目に伏せカードを使うと、2ターン目の引き分けで親の手番の伏せカードが足りなくなる
+    const B=new Map();
+    for(const H of Hs)for(const{c,p}of dist1(H,x1)){let b=B.get(c.id);if(!b)B.set(c.id,b={y:c,items:[],W:0});b.items.push({rest:known?H:H.filter(z=>z.id!==c.id),wt:p});b.W+=p}
+    let tot=0;
+    for(const b of B.values()){
+      const o=outcome(x1,b.y,st1);let t=val(o,st1)-stp(x1,o,st1);
+      const gm2=Math.max(0,st1.gm+o.dm-o.hm),go2=Math.max(0,st1.go+o.dO-o.ho);
+      if(left>1&&me.length>1&&gm2<20&&go2<20){ // 2ターン目は、1ターン目の結果を見て選び直す前提で評価
+        let par=(v.fixedRoles||o.r===0)?v.isParent:!v.isParent; // 2ターン目に自分が親か
+        if(!v.fixedRoles){const mk=mOn&&x1.s==='D'&&o.r>=0,ok=oOn&&b.y.s==='D'&&o.r<=0; // ♦カクテル：勝ち・引き分けで親子を決め直せる(CPUは常に子、相手も子を選ぶと仮定)
+          if(mk&&ok)par=!v.isParent;else if(mk)par=false;else if(ok)par=true}
+        const rest2=me.filter(z=>z.id!==x1.id),stc={gm:gm2,go:go2,mOn,oOn};
+        const wins=x=>{let s=0;for(const it of b.items)for(const{c,p}of dist2(it.rest,x,b.y,par))if(outcome(x,c,stc).r>0)s+=it.wt*p;return s/b.W};
+        let rec2=false;
+        if(gm2>=15&&sm<15&&mOn){const need=gm2-14;rec2=rest2.some(x=>x.s==='H'&&Math.max(1,x.r>>2)>=need&&wins(x)>=CFG.RECOV_P)}
+        const st2={...stc,...posture(gm2,go2,sm,rec2)};
+        st2.dv=drawValue({...dctx,t:o.r===0?v.turnsDone:v.turnsDone+1,dts:o.r===0?(v.drawTimes||[]).concat([v.turnsDone]):(v.drawTimes||[])});
+        let best=-1e9,bpd=0;
+        for(const x2 of rest2){let s=0,pd=0;for(const it of b.items)for(const{c,p}of dist2(it.rest,x2,b.y,par)){const o2=outcome(x2,c,st2);s+=it.wt*p*(val(o2,st2)-stp(x2,o2,st2));if(o2.r===0)pd+=it.wt*p}
+          if(s/b.W>best){best=s/b.W;bpd=pd/b.W}}
+        t+=best+(par?0:CFG.CHILD)-(hk?bpd*CFG.HIDKEEP:0)} // 子で出せる分の価値／伏せカードを残す価値(次の手番で引き分けになる確率×公開カードを先に出す損)
+      tot+=b.W*t}
+    return{c:x1,V:tot/CFG.N}});
+  CPUDBG={rows};return rows}
+function cpuChoose(v){
+  if(v.oppCardFaceUp){ // 親が公開カードを出した：最小の強さで勝てるカードがあればそれで勝つ。なければ評価値で選ぶ
+    const y=v.oppCardFaceUp,st={gm:v.myGauge,go:v.oppGauge,mOn:!v.suitDisabled,oOn:!v.oppSuitDisabled};st.a=1;
+    const ww=v.hand.filter(x=>outcome(x,y,st).r>0);
+    if(ww.length){const mr=Math.min(...ww.map(x=>x.r)),c=ww.filter(x=>x.r===mr),s2={...st,...posture(v.myGauge,v.oppGauge,v.myStartGauge,false)};
+      c.sort((p,q)=>val(outcome(q,y,s2),s2)-val(outcome(p,y,s2),s2));
+      CPUDBG={rows:c.map(x=>({c:x,V:val(outcome(x,y,s2),s2)}))};return c[0].id}}
+  const rows=cpuEval(v),mx=Math.max(...rows.map(r=>r.V)),top=rows.filter(r=>r.V>=mx-.01);
+  return top[Math.random()*top.length|0].c.id}
+function cpuShot(v){ // ショットの判断：両者のカードが出た後。自分のカードは分かり、相手のカードは確率で見る
+  if(!v.shotAvailable||!v.myCard)return false;
+  const x=v.myCard,st={mOn:!v.suitDisabled,oOn:!v.oppSuitDisabled},ad=v.oppModel.adj,known=v.oppCardFaceUp;
+  const cx={ord:ad.order,mix:ad.mix,str:ad.streak,bold:ad.boldness},rev=new Set(v.oppRevealed.map(c=>c.id));
+  let dist; // 相手が出したカードの確率 [{c,p}]
+  if(known)dist=[{c:known,p:1}];
+  else{const nS=Math.max(0,v.oppHandCount+1-v.oppRevealed.length),acc=new Map(),N=CFG.N;
+    for(const hh of sampleHidden(v,nS,N)){const cand=v.oppRevealed.concat(hh).filter(c=>!rev.has(c.id)); // 伏せて出したので公開カードではない
+      const w=cand.map(c=>bw(band(c.r),{...cx,turn:v.turnsDone>0?2:1})),Z=w.reduce((a,b)=>a+b,0)||1;
+      cand.forEach((c,j)=>{const a=acc.get(c.id)||{c,p:0};a.p+=w[j]/Z/N;acc.set(c.id,a)})}
+    dist=[...acc.values()]}
+  const go=v.oppGauge;let ED=0,p15=0,p20=0,p3=0;
+  for(const{c:y,p}of dist){const o=outcome(x,y,st),D=y.r>>1; // D=ショットの酩酊(相手のカードの数字÷2)。通常の勝敗の酩酊(o.dO)を先に足し、ショットで初めて越える分だけ数える
+    const g0=Math.max(0,go+o.dO-o.ho),g1=Math.max(0,go+o.dO+D-o.ho);
+    ED+=p*D;if(g0<15&&g1>=15)p15+=p;if(g0<20&&g1>=20)p20+=p;if(D>=3&&((g0<10&&g1>=10)||(g0<15&&g1>=15)))p3+=p}
+  const C=CFG.SHOT;let kw=null; // 公開カード(確定)のとき、①は「ショットだけでKANY以上」か「勝てて、ショットがKWIN以上(二重取り)」
+  if(known){const o=outcome(x,known,st),D=known.r>>1;if(D>=C.KANY)kw='①公開カード('+D+'ダメージ)';else if(D>=C.KWIN&&o.r>0)kw='①公開カードに勝てて'+D+'ダメージ(二重取り)'}
+  const why=[(known?kw:(ED>=C.ED&&'①素の期待ダメージ')),p15>=C.P15&&'②15以上にする',p20>=C.P20&&'②20に届く(決着)',p3>=C.P3&&'③3以上で10/15を越える'].filter(Boolean);
+  CPUSHOT={ED,p15,p20,p3,why,known:!!known,kw};return why.length>0}
+function cpuReveal(v,n){ // 評価型：公開する組み合わせごとに、そのラウンドの最善計画の価値を出し、公開の損（相手に見える・狙われやすい）を引いて比べる
+  const hand=v.hand,combos=[];
+  const rec=(st,cur)=>{if(cur.length===n){combos.push(cur.slice());return}for(let i=st;i<hand.length;i++){cur.push(hand[i]);rec(i+1,cur);cur.pop()}};rec(0,[]);
+  const nTop=hand.filter(c=>c.r>=12).length; // Q・K・Aの枚数(Jは数えない)
+  const pen=c=>v.oppShotAvailable&&nTop>=CFG.REVTOPN&&c.r>=12?CFG.REVTOP:0; // 相手のショットの影響は、評価エンジンが、公開カードを出す手に対して見る。相手のショットが残っていて、Q・K・Aが3枚以上の手札では、強いカードを公開しにくくする(小さな損を引く)
+  const rows=combos.map(cb=>{const v2={...v,myRevealed:cb.map(c=>c.id),atReveal:true},best=Math.max(...cpuEval(v2).map(r=>r.V)),p=cb.reduce((a,c)=>a+pen(c),0);return{cb,V:best,pen:p,score:best-p}});
+  CPUREV=rows;const mx=Math.max(...rows.map(r=>r.score)),top=rows.filter(r=>r.score>=mx-.01);
+  return top[Math.random()*top.length|0].cb.map(c=>c.id)}
+/* ===================================================================================== */
+const N=['あなた','CPU'];
+const SU={S:{n:'蒸留酒',m:'♠'},C:{n:'乱闘',m:'♣'},H:{n:'介抱',m:'♥'},D:{n:'カクテル',m:'♦'}};
+const RK=r=>({14:'A',13:'K',12:'Q',11:'J'}[r]||String(r));
+const lab=c=>RK(c.r)+SU[c.s].m;
+const cmp=(x,y)=>x.r===2&&y.r===14?1:x.r===14&&y.r===2?-1:Math.sign(x.r-y.r);
+const band=r=>r>=11?'strong':r>=6?'mid':'weak'; // 強=A～J / 中=10～6 / 弱=5～2
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+const canShot=p=>!S.shotUsed[p]&&!S.shotOff;
+let S,gid=0;
+const later=(f,ms)=>{const g=gid;setTimeout(()=>{if(g===gid)f()},ms)};
+const log=t=>S.log.push(t);
+
+const DECAY=0.85,K_CARD=2,K_PAIR=1; // 減衰率(1ラウンドごと)／分母の補正値(カード枚数用・ペア数用)
+const mkW=()=>({n:0,ex:0,pn:0,st:0,mx:0,on:0,od:0}); // 重み付き集計(n=枚数 ex=運補正した強弱 pn=ペア数 st=連続 mx=混ぜ方 on=混在ペア数 od=出し順)
+function baseline(){const u=S.all.filter(c=>!S.mem.has(c.id)),n=u.length||1,f=k=>u.filter(c=>band(c.r)===k).length/n;return{s:f('strong'),m:f('mid'),w:f('weak'),U:u.length,ks:u.filter(c=>band(c.r)==='strong').length,kw:u.filter(c=>band(c.r)==='weak').length}} // CPUが把握していないカードに占める強/中/弱の割合(=運の基準)
+const WT_MIN=0.2; // 選択肢が少なかった連続(強強・弱弱)の重みの下限
+function chooseWeight(a){const B=S.base,K=a==='strong'?B.kw:B.ks,o=a==='strong'?'weak':'strong'; // a=連続した強さ、K=反対側の強さが把握外に残っている枚数
+  if([...S.rev[0]].some(id=>{const c=S.all.find(x=>x.id===id);return c&&band(c.r)===o}))return 1; // 公開カードに反対側があれば、選べたことが確実
+  if(B.U<4)return 1;let none=1;for(let i=0;i<4;i++)none*=Math.max(0,B.U-K-i)/(B.U-i);
+  return Math.max(WT_MIN,1-none)} // 相手の手札4枚に反対側の強さが1枚以上ある確率
+function decayModel(){for(const k in S.model.w)S.model.w[k]*=DECAY}
+function modelView(m){const b=m.bands,n=b.strong+b.mid+b.weak,o=m.order,t=o.strongFirst+o.weakFirst,w=m.w,r=x=>n?x/n:0,q=o.strongStrong+o.weakWeak+t;
+  return{n,bands:{...b},ratio:{strong:r(b.strong),mid:r(b.mid),weak:r(b.weak)},boldness:r(b.strong-b.weak), // 補正なしの強気度(参考)
+    adj:{boldness:w.ex/(w.n+K_CARD),streak:w.st/(w.pn+K_PAIR),mix:w.mx/(w.pn+K_PAIR),order:w.od/(w.on+K_PAIR), // 運・枚数を補正した評価値
+      eff:{card:w.n,pair:w.pn,order:w.on},conf:{card:w.n/(w.n+K_CARD),pair:w.pn/(w.pn+K_PAIR),order:w.on/(w.on+K_PAIR)}}, // 信頼度(0〜1)
+    order:{...o,n:t,net:o.strongFirst-o.weakFirst,ratio:t?(o.strongFirst-o.weakFirst)/t:0},draws:{...m.draws},
+    streak:{ss:o.strongStrong,ww:o.weakWeak,rounds:q,bias:q?(o.strongStrong-o.weakWeak)/q:0,mixRatio:q?t/q:0}}}
+function cntHTML(){const u=S.all.filter(c=>!S.mem.has(c.id)),nb=k=>u.filter(c=>band(c.r)===k).length,
+  used=[...S.mem.values()].sort((a,b)=>b.r-a.r),own=S.hand[1].slice().sort((a,b)=>b.r-a.r),L=a=>a.map(lab).join(' ')||'—';
+  return`<table class="mdl"><thead><tr><th>カードカウンティング</th><th>枚数</th><th>内容</th></tr></thead>
+  <tr><th>現在のCPUの手札</th><td>${own.length}枚</td><td>${L(own)}</td></tr>
+  <tr><th>記憶しているカード</th><td>${used.length}枚</td><td>${L(used)}</td></tr>
+  <tr><th>山札（実際の枚数）</th><td>${S.deck.length}枚</td><td>両者に手札を配った時点で減る</td></tr>
+  <tr><th>把握していないカード（山札＋相手の手札）</th><td>${u.length}枚</td><td>強${nb('strong')}・中${nb('mid')}・弱${nb('weak')}</td></tr></table>`}
+function shotHTML(){const c=CFG.SHOT,P=x=>Math.round(x*100)+'%',o=CPUSHOT;if(!o)return'';
+  const rows=[o.known?['①公開カードに対する条件',o.kw||'—',`勝てて${c.KWIN}以上／勝てなくても${c.KANY}以上`,!!o.kw]:['①素の期待ダメージ',o.ED.toFixed(1),`${c.ED}以上`,o.ED>=c.ED],
+    ['②15以上にする確率',P(o.p15),`${P(c.P15)}以上`,o.p15>=c.P15],['②20に届く（決着）確率',P(o.p20),`${P(c.P20)}以上`,o.p20>=c.P20],['③10・15を越える確率（3ダメージ以上）',P(o.p3),`${P(c.P3)}以上`,o.p3>=c.P3]];
+  return`<table class="mdl"><thead><tr><th>CPUのショット判断（直前）</th><th>値</th><th>基準</th><th>判定</th></tr></thead>`+rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]?'<b>○</b>':'×'}</td></tr>`).join('')+`<tr><th>結果</th><td colspan="3"><b>${o.why.length?'撃つ':'撃たない'}</b>${o.why.length?'（'+o.why.join('・')+'）':''}</td></tr></table>`}
+function judge(v){const a=v.adj;if(a.conf.card<.5)return'判断保留（データ不足）';const x=a.boldness;return x>=.5?'はっきり強気':x>=.25?'強気寄り':x>-.25?'中立':x>-.5?'弱気寄り':'はっきり弱気'}
+function mdlHTML(){const p=x=>Math.round(x*100)+'%',g=x=>(x>0?'+':'')+x.toFixed(2),B=S.base,V=[modelView(S.model)];
+  const row=(t,f,note)=>`<tr><th>${t}</th>${V.map(v=>`<td>${v?f(v):'—'}</td>`).join('')}<td class="n">${note||''}</td></tr>`;
+  const tb=`<table class="mdl"><thead><tr><th>相手（あなた）の傾向</th><th>現在</th><th>読み方</th></tr></thead>`+
+   row('出したカード',v=>`${v.n}枚`,'今までに出されたカードの累計（薄めず、そのまま数えている）')+
+   row('強・中・弱の割合',v=>`強${p(v.ratio.strong)}・中${p(v.ratio.mid)}・弱${p(v.ratio.weak)}`,'実際に出したカードの割合（補正なし）')+
+   row('強気度（運・枚数を補正）',v=>`<span class="big">${g(v.adj.boldness)}</span>`,'−1〜+1。運の基準を引き、有効枚数＋2で割る')+
+   row('判定',v=>`<b>${judge(v)}</b>`,'±0.25／±0.5が目安。信頼度0.5未満は保留')+
+   row('有効枚数（傾向の計算用）',v=>v.adj.eff.card.toFixed(1),'強気度などの計算にだけ使う。ラウンドごとに0.85倍して古い分を薄め、選択肢が少なかった連続は減らす。上の累計とは別物')+
+   row('信頼度',v=>p(v.adj.conf.card),'有効枚数÷（有効枚数＋2）')+
+   row('出し順',v=>`強→弱${v.order.strongFirst}・弱→強${v.order.weakFirst}<br>補正値 ${g(v.adj.order)}`,'＋は強を先に出す、−は強を残す')+
+   row('連続',v=>`強強${v.streak.ss}・弱弱${v.streak.ww}<br>補正値 ${g(v.adj.streak)}`,'＋は強が続く、−は弱が続く。選べなかった連続は重みを下げる')+
+   row('混ぜる傾向',v=>g(v.adj.mix),'＋は運の期待より強と弱を混ぜる')+
+   row('引き分けの予想',v=>`できた${v.draws.expected}・できなかった${v.draws.unexpected}`,'あなたの分のみ')+`</table>`;
+  const wS=chooseWeight('strong'),wW=chooseWeight('weak');
+  const nt=`<div class="mdlnote"><b>運の基準（配札時に固定）</b>：CPUが把握していないカード${B.U}枚（強${B.ks}・中${B.U-B.ks-B.kw}・弱${B.kw}）。強の割合${p(B.s)}、弱の割合${p(B.w)}。<br>`+
+   `いま強強を出した場合の重み ${wS.toFixed(2)}（弱を選べた確率）／弱弱を出した場合の重み ${wW.toFixed(2)}（強を選べた確率）。<br>`+
+   `中1枚＋強または弱1枚の場合は、中をもう1枚と同じ強さに数え、同じ重みを強気度にも掛けています（中しか選べなかった可能性を割り引く）。</div>`;
+  return tb+nt+(CPUDBG?`<div class="mdlnote"><b>CPUの評価値（直前の手番）</b>：${CPUDBG.rows.map(r=>`${lab(r.c)} ${r.V.toFixed(2)}`).join('　')}</div>`:'')+shotHTML()+(CPUREV?`<div class="mdlnote"><b>CPUの公開判断（直前のラウンド）</b>：${CPUREV.slice().sort((a,b)=>b.score-a.score).map(r=>r.cb.map(lab).join('・')+' '+r.score.toFixed(2)).join('　／　')}</div>`:'')}
+function view(p){const q=1-p,pc=S.played[q];return{
+  hand:S.hand[p].map(c=>({...c})),myRevealed:[...S.rev[p]],
+  oppRevealed:S.hand[q].filter(c=>S.rev[q].has(c.id)).map(c=>({...c})),oppHandCount:S.hand[q].length,
+  myGauge:S.g[p],oppGauge:S.g[q],myStartGauge:S.sg[p],oppStartGauge:S.sg[q],
+  isParent:S.parent===p,fixedRoles:S.fixed,myCard:S.played[p]?{...S.played[p]}:null,
+  firstParent:S.first===p,revStreak:S.revStreak||0,oppRevealedAll:[...S.rev[q]].map(id=>S.all.find(c=>c.id===id)),oppPlayedRound:S.pc[q].slice(),myRC:S.need[p],oppRC:S.need[q],drawTimes:S.dt.slice(),oppModel:modelView(S.model),unknownCards:S.all.filter(c=>!S.mem.has(c.id)).map(c=>({...c})),knownCards:[...S.mem.values()].map(c=>({...c})),unknownCount:52-S.mem.size,oppCardPlayed:!!pc,oppCardFaceUp:pc&&S.rev[q].has(pc.id)?{...pc}:null,
+  shotAvailable:canShot(p),oppShotAvailable:canShot(q),shotDisabled:S.shotOff,
+  suitDisabled:S.off[p],oppSuitDisabled:S.off[q],turnsDone:S.turns,draws:S.draws,round:S.round,deckLeft:S.deck.length}}
+
+function newGame(){gid++;const deck=[];let id=0;
+  for(const s of 'SCHD')for(let r=2;r<=14;r++)deck.push({id:id++,r,s});
+  S={deck:shuffle(deck),disc:[],g:[0,0],shotUsed:[false,false],shotOff:false,first:0,mem:new Map(),src:new Map(),model:{bands:{strong:0,mid:0,weak:0},order:{strongFirst:0,weakFirst:0,strongStrong:0,weakWeak:0},draws:{expected:0,unexpected:0},w:mkW()},all:deck.slice(),base:{s:.3,m:.4,w:.3},round:0,revStreak:0,log:[],phase:'choose',sel:null};
+  $('ov').innerHTML='<div class="ov"><div><h2>ドランカー</h2><span>最初の親を選んでください<br>（全ラウンドの1ターン目はこの人が親になります）</span><button class="btn" data-a="start" data-v="0">親として始める</button><button class="btn" data-a="start" data-v="1">子として始める</button></div></div>'}
+
+function startRound(){
+  S.round++;
+  if(S.deck.length<8){S.deck=shuffle(S.deck.concat(S.disc));S.disc=[];S.mem.clear();S.src.clear();log('山札を切り直した')}
+  S.hand=[S.deck.splice(0,4),S.deck.splice(0,4)];
+  S.hand[1].forEach(c=>{S.mem.set(c.id,c);S.src.set(c.id,'own')});S.dealt1=S.hand[1].slice();S.base=baseline(); // CPU記憶：自分の手札4枚は配られた時点で把握
+  S.rev=[new Set(),new Set()];S.sg=S.g.slice();
+  S.off=S.sg.map(x=>x>=15);S.need=S.sg.map(x=>x>=10?2:x>=5?1:0);
+  S.rp=[];S.dt=[];S.pc=[[],[]];S.hideRev1=false;S.pendLog=null;S.draws=0;S.turns=0;S.parent=S.first;S.fixed=false;S.played=[null,null];S.res=null;S.sel=new Set();
+  log(`── ラウンド${S.round}（最初の親：${N[S.parent]}）`);
+  if(S.need[1]){const ids=CPU.chooseReveal(view(1),S.need[1]).filter(i=>S.hand[1].some(c=>c.id===i));
+    const fill=S.hand[1].map(c=>c.id).filter(i=>!ids.includes(i));
+    S.rev[1]=new Set(ids.concat(fill).slice(0,S.need[1]));
+    const t=`CPUが${S.need[1]}枚公開：${S.hand[1].filter(c=>S.rev[1].has(c.id)).map(lab).join(' ')}`;if(S.need[0]){S.hideRev1=true;S.pendLog=t}else log(t)} // 両者に公開があるときは、プレイヤーの選択が終わるまで裏向きにしておく
+  startRec();if(S.need[0]){S.phase='reveal';render()}else beginTurn()}
+
+function beginTurn(){S.phase='play';S.played=[null,null];S.res=null;S.pend=false;S.cpuShot=false;S.pick=null;render();
+  if(S.parent===1)later(cpuPlay,800)}
+
+function cpuPlay(){let id=CPU.chooseCard(view(1));if(!S.hand[1].some(c=>c.id===id))id=S.hand[1][0].id;playCard(1,id)}
+
+function playCard(p,id){const i=S.hand[p].findIndex(c=>c.id===id);if(i<0)return;if(p===1&&CPUDBG&&CPUDBG.rows)S.recEv=CPUDBG.rows.slice().sort((a,b)=>b.V-a.V).slice(0,3).map(r=>lab(r.c)+' '+r.V.toFixed(1)).join('/');
+  if(p===1&&S.parent!==1&&S.hand[1].some(c=>S.rev[1].has(c.id)))S.revStreak=S.rev[1].has(id)?(S.revStreak||0)+1:0; // CPUが子の手番で公開カードを出し続けた回数(読まれやすさ)
+  S.played[p]=S.hand[p].splice(i,1)[0];
+  if(S.played[0]&&S.played[1])return goShot();
+  render();
+  if(p===S.parent&&p===0)later(cpuPlay,800)}
+
+function goShot(){S.phase='shot';S.cpuShot=canShot(1)&&!!CPU.decideShot(view(1));render();
+  if(!canShot(0))later(()=>resolveTurn(false),900)}
+
+function resolveTurn(pShot){
+  const c=S.played,decl=[pShot&&canShot(0),S.cpuShot&&canShot(1)],d=[0,0],L=[];
+  let w=cmp(c[0],c[1]);w=w>0?0:w<0?1:null;let club=null,dk=[null,null];
+  if(w!==null){const l=1-w;
+    if(!S.off[l]&&c[l].s==='C'&&c[l].r*2<c[w].r){L.push(`${N[l]}の乱闘！ 引き分け扱いに`);w=null;club=l}}
+  if(w!==null){const l=1-w;d[l]+=c[l].r>>1;
+    if(!S.off[w]&&c[w].s==='S'){d[l]+=1;L.push(`${N[w]}の蒸留酒：+1`)}}
+  for(const p of [0,1])if(decl[p]){S.shotUsed[p]=true;const v=c[1-p].r>>1;d[1-p]+=v;L.push(`${N[p]}のショット！ ${N[1-p]}に+${v}`)}
+  S.g[0]+=d[0];S.g[1]+=d[1];
+  if(w!==null&&!S.off[w]&&c[w].s==='H'){const h=Math.max(1,c[w].r>>2);S.g[w]=Math.max(0,S.g[w]-h);L.push(`${N[w]}の介抱：-${h}`)}
+  S.mem.set(c[0].id,c[0]);S.mem.set(c[1].id,c[1]);if(!S.src.has(c[0].id))S.src.set(c[0].id,'played');S.pc[0].push(c[0]);S.pc[1].push(c[1]);if(w===null){const f=S.parent,s=1-f; // 引き分けが「予想できたか」を判別
+    if(S.rev[f].has(c[f].id)){dk[s]='expected';dk[f]='unexpected'} // 先攻の見えているカードに後攻が合わせた
+    else if(club!==null){dk[club]='expected';dk[1-club]='unexpected'} // 乱闘を出した側が引き分けにした
+    else{dk[0]=dk[1]='unexpected'} // 伏せたカード同士の偶然の同ランク
+    S.model.draws[dk[0]]++;log(`引き分けの予想：あなた＝${dk[0]==='expected'?'できた':'できなかった'}／CPU＝${dk[1]==='expected'?'できた':'できなかった'}`)}
+  {const b=band(c[0].r),W=S.model.w,B=S.base;S.model.bands[b]++;S.rp.push({b,d:dk[0]});W.n++;W.ex+=(b==='strong')-(b==='weak')-(B.s-B.w)} // 運(基準の割合)を引いた強弱を加算 // 相手の強さ帯を記録 // CPU記憶：めくられた相手の使用カード
+  S.disc.push(c[0],c[1]);
+  let next;
+  if(S.g[0]>=20&&S.g[1]>=20){next='rdraw';S.shotOff=true;L.push('両者が20超過：ラウンド引き分け・以降ショット無効')}
+  else if(S.g[0]>=20||S.g[1]>=20){next='over'}
+  else if(w===null){S.draws++;S.dt.push(S.turns);next=S.draws>=3?'rdraw':'cont';if(next==='rdraw')L.push('引き分け3回：ラウンド引き分け')}
+  else{S.turns++;next=S.turns>=2?'rend':'cont'}
+  let ck=null;
+  if(next==='cont'){const cand=[S.parent,1-S.parent].filter(p=>!S.off[p]&&c[p].s==='D'&&(w===p||w===null));if(cand.length)ck=cand[0]}
+  if(ck===1){S.parent=CPU.chooseParent(view(1))==='me'?1:0;S.fixed=true;L.push(`CPUのカクテル：${N[S.parent]}が親に固定`)}
+  S.pend=ck===0;
+  S.res={w,d,L,next};S.phase='result';if(S.rec)recTurn(c,w,d,decl);
+  log(`${lab(c[0])} vs ${lab(c[1])} → ${w===null?'引き分け':N[w]+'の勝ち'}`);L.forEach(log);render()}
+
+function setParent(p){S.parent=p;S.fixed=true;S.pend=false;log(`あなたのカクテル：${N[p]}が親に固定`);S.res.L.push(`${N[p]}が親に固定`);render()}
+
+function advance(){const r=S.res;
+  if(r.next==='cont'){if(!S.fixed&&r.w!==null)S.parent=1-S.parent;beginTurn()}
+  else if(r.next==='rend'){recordOrder();endRound(false)}
+  else if(r.next==='rdraw'){recordOrder();S.g=S.sg.slice();log('酩酊ゲージをラウンド開始前に戻した');endRound(true)}
+  else{finRec('ゲーム終了');S.phase='over';render()}}
+
+function recordOrder(){ // 強弱の組み合わせ(出し順・連続)を記録。予想できた引き分けのカードは除き、予想できなかった引き分けのカードは含める。ラウンド引き分けのラウンドも対象
+  const I=S.rp.filter(x=>x.d!=='expected'),p=I.findIndex(x=>x.d==='unexpected'),i=p<0?0:p; // 予想できなかった引き分けがあれば「そのカードと次のカード」、なければ先頭2枚
+  if(!I[i+1])return;let a=I[i].b,b=I[i+1].b;
+  if(a==='mid'&&b==='mid')return; // 中2枚は対象外
+  if(a==='mid'||b==='mid'){const x=a==='mid'?b:a;a=b=x;S.model.w.ex+=x==='strong'?1:-1;log(`中を${x==='strong'?'強':'弱'}として数えた（もう1枚に合わせる）`)} // 中1枚＋強/弱1枚：運が悪く選べなかったとみなし、もう1枚と同じ強さに数える(強気度にも反映)
+  const o=S.model.order,W=S.model.w,B=S.base,sw=B.s+B.w;
+  if(a==='strong'&&b==='weak')o.strongFirst++;else if(a==='weak'&&b==='strong')o.weakFirst++;
+  else if(a==='strong')o.strongStrong++;else o.weakWeak++;
+  const ss=a==='strong'&&b==='strong',ww=a==='weak'&&b==='weak',mix=a!==b;
+  const wt=mix?1:chooseWeight(a);if(!mix)log(`連続の重み ${wt.toFixed(2)}（反対側の強さを選べた確率）`);
+  if(sw>0){const eS=B.s*B.s/(sw*sw),eW=B.w*B.w/(sw*sw);W.pn+=wt;W.st+=wt*((ss-ww)-(eS-eW));W.mx+=wt*(mix-(1-eS-eW))} // 運で期待される割合を引き、選択肢が少なかった連続は重みを下げる
+  if(wt<1){W.ex+=(wt-1)*2*((a==='strong'?1:-1)-(B.s-B.w));W.n+=(wt-1)*2} // 強気度・枚数にも同じ重みを掛ける
+  if(mix){W.on++;W.od+=a==='strong'?1:-1}}
+function endRound(redo){finRec(redo?'ラウンド引き分け':'通常');S.disc.push(...S.hand[0],...S.hand[1]);decayModel();startRound()}
+
+/* ---------- 描画 ---------- */
+const card=(c,cls='',live)=>{const k=`card ${c.s==='H'||c.s==='D'?'red':''} ${cls}`,in_=`<b>${RK(c.r)}</b><i>${SU[c.s].m}</i><small>${SU[c.s].n}</small>`;
+  return live!==undefined?`<button class="${k}" data-a="pick" data-v="${c.id}" ${live?'':'disabled'} aria-label="${lab(c)}">${in_}</button>`:`<div class="${k}">${in_}</div>`};
+const back=()=>'<div class="card back"></div>';
+const canPlay=()=>S.phase==='play'&&!S.played[0]&&(S.parent===0||!!S.played[1]);
+
+function side(p){
+  const inGame=['play','shot','result'].includes(S.phase);
+  const th=[[5,'公開1'],[10,'公開2'],[15,'スート封印'],[20,'敗北']];
+  const cells=Array.from({length:20},(_,i)=>{const n=i+1,on=n<=S.g[p];return`<u class="${on?'on':''} ${on&&n>=15?'hot':''} ${n%5===0&&n<20?'m':''}"></u>`}).join('');
+  const tk=th.map(([n,t])=>`<span style="grid-column:${n-4}/${n+1}" class="${S.sg[p]>=n&&n<20?'act':''}">${n}<br>${t}</span>`).join('');
+  const hand=S.hand[p].map(c=>{const rv=S.rev[p].has(c.id);
+    if(p===1)return rv?(S.hideRev1?'<div class="card back pend"></div>':card(c,'rv'+(S.off[1]?' off':''))):back();
+    const sel=(S.sel&&S.sel.has(c.id))||S.pick===c.id;
+    const live=(S.phase==='reveal')||canPlay();
+    return card(c,`${rv?'rv':''} ${sel?'sel':''} ${S.off[0]?'off':''} ${live?'live':''}`,live)}).join('');
+  return`<div class="top"><b>${N[p]}</b>${inGame?`<span class="badge">${S.parent===p?'親':'子'}</span>`:''}
+  <span class="meta">ショット：${S.shotUsed[p]?'使用済':S.shotOff?'無効':'未使用'}</span><span class="num">${S.g[p]}<small> / 20</small></span></div>
+  ${cells?`<div class="gauge" role="img" aria-label="酩酊ゲージ ${S.g[p]}/20">${cells}</div>`:''}<div class="tk">${tk}</div>
+  <div class="hand">${hand||'<span class="meta">手札なし</span>'}</div>`}
+
+function tableHTML(){
+  const slot=p=>{const c=S.played[p];if(!c)return'<div class="slot"></div>';
+    return`<div class="slot">${S.phase==='result'||S.rev[p].has(c.id)?card(c):back()}</div>`};
+  let mid='<span>カードを出してください</span>';
+  if(S.phase==='shot')mid=`<span>${S.cpuShot&&false?'':'両者のカードが出ました'}</span>`;
+  if(S.res){const r=S.res;mid=`<div class="win">${r.w===null?'引き分け':N[r.w]+'の勝ち'}</div>`+
+    [0,1].filter(p=>r.d[p]).map(p=>`<span>${N[p]}の酩酊 +${r.d[p]}</span>`).join('')+r.L.map(t=>`<span>${t}</span>`).join('')}
+  return`${slot(1)}<div class="mid">${mid}</div>${slot(0)}`}
+
+function msgHTML(){const ph=S.phase;
+  if(ph==='reveal')return`<p>酩酊${S.sg[0]}：手札から${S.need[0]}枚を選んで公開します（${S.sel.size}/${S.need[0]}）${S.hideRev1?'<br>CPUも公開するカードを選びました（オレンジ枠の裏向きのカード）。あなたの選択後に一緒に公開されます':''}</p><button class="btn" data-a="reveal" ${S.sel.size===S.need[0]?'':'disabled'}>公開する</button>`;
+  if(ph==='play')return canPlay()?`<p>${S.parent===0?'あなたが親です。':'CPUが伏せて出しました。'}カードを選んでから「このカードを出す」を押してください（選び直せます）</p><button class="btn" data-a="play" ${S.pick!=null?'':'disabled'}>このカードを出す</button>`:'<p>CPUが選んでいます…</p>';
+  if(ph==='shot')return canShot(0)?`<p>ショットを宣言しますか？（1ゲームに1回）</p><button class="btn" data-a="shot">ショット！</button><button class="btn ghost" data-a="flip">このままめくる</button>`:'<p>めくります…</p>';
+  if(ph==='result'){if(S.pend)return`<p>カクテル：このラウンドの親を決め直せます</p><button class="btn" data-a="par" data-v="0">あなたが親</button><button class="btn" data-a="par" data-v="1">CPUが親</button>`;
+    return`<button class="btn" data-a="next">${S.res.next==='over'?'結果へ':'次へ'}</button>`}
+  return''}
+
+function render(){
+  $('info').textContent=`ラウンド${S.round} ・ ターン${Math.min(S.turns+1,2)}/2 ・ 引き分け${S.draws}/3 ・ 山札${S.deck.length}`;
+  $('cpu').innerHTML=side(1);$('me').innerHTML=side(0);$('table').innerHTML=tableHTML();$('msg').innerHTML=msgHTML();
+  $('mem').textContent='';
+  $('mdl').innerHTML=$('memon').checked?cntHTML()+inferHTML()+mdlHTML():'';
+  $('revlog').innerHTML=revLogHTML();
+  $('rdlog').innerHTML=rdLogHTML();
+  const lg=document.getElementById('log');
+  if(!lg)return;
+  $('ov').innerHTML=S.phase==='over'?`<div class="ov"><div><h2>${S.g[0]>=20?'酔い潰れた…あなたの負け':'CPUが酔い潰れた！あなたの勝ち'}</h2><span>あなた ${S.g[0]} ／ CPU ${S.g[1]}</span><button class="btn" data-a="restart">もう一度遊ぶ</button></div></div>`:'';
+}
+const _r=render;render=function(){_r();const l=document.getElementById('log');if(l){l.innerHTML=S.log.slice(-40).map(t=>`<div>${t}</div>`).join('');l.scrollTop=l.scrollHeight}};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!S)return;const a=t.dataset.a,v=+t.dataset.v;
+  if(a==='restart')newGame();
+  else if(a==='start'&&S.phase==='choose'){S.first=v;$('ov').innerHTML='';startRound()}
+  else if(a==='pick'){
+    if(S.phase==='reveal'){if(S.sel.has(v))S.sel.delete(v);else if(S.sel.size<S.need[0])S.sel.add(v);render()}
+    else if(canPlay()){S.pick=S.pick===v?null:v;render()}}
+  else if(a==='copylog')copyLog();
+  else if(a==='copyrd')copyRd();
+  else if(a==='clearrd'){RDLOG=[];saveRd();S.rdText='';S.rdMsg='';render()}
+  else if(a==='clearlog'){REVLOG=[];saveLog();S.logText='';S.logMsg='';render()}
+  else if(a==='play'&&canPlay()&&S.pick!=null&&S.hand[0].some(c=>c.id===S.pick)){const id=S.pick;S.pick=null;playCard(0,id)}
+  else if(a==='reveal'&&S.sel.size===S.need[0]){S.rev[0]=new Set(S.sel);recLog();if(S.rec)S.rec.rv0=S.hand[0].filter(c=>S.rev[0].has(c.id)).sort((a,b)=>b.r-a.r).map(lab).join(' ');S.hand[0].filter(c=>S.sel.has(c.id)).forEach(c=>{S.mem.set(c.id,c);S.src.set(c.id,'rev')});log(`あなたが${S.need[0]}枚公開：${S.hand[0].filter(c=>S.rev[0].has(c.id)).map(lab).join(' ')}`);S.hideRev1=false;if(S.pendLog){log(S.pendLog);S.pendLog=null}S.sel=new Set();beginTurn()}
+  else if(a==='shot'&&S.phase==='shot')resolveTurn(true);
+  else if(a==='flip'&&S.phase==='shot')resolveTurn(false);
+  else if(a==='par'&&S.pend)setParent(v);
+  else if(a==='next'&&S.phase==='result'&&!S.pend)advance()});
+newGame();
+</script>
+</body>
+</html>
